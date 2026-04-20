@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopPySun - Bảng Giá VIP</title>
+    <style>
+        :root {
+            --spider-red: #ff0000;
+            --matrix-purple: #bc13fe;
+            --bg-dark: #0a0a0a;
+            --card-bg: rgba(20, 20, 20, 0.95);
+            --neon-green: #00ff41;
+            --modal-bg: rgba(20, 10, 30, 0.95);
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: sans-serif;
+            margin: 0; padding: 0;
+            background-image: radial-gradient(circle at top, #1a001a 0%, #000 100%);
+        }
+        .container { max-width: 500px; margin: auto; padding: 20px; }
+
+        /* --- PHẦN THÔNG BÁO (MODAL) --- */
+        #notification-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            width: 85%; max-width: 400px;
+            background: var(--modal-bg);
+            border: 2px solid rgba(188, 19, 254, 0.4);
+            border-radius: 25px; padding: 25px;
+            text-align: center; position: relative;
+            box-shadow: 0 0 30px rgba(188, 19, 254, 0.2);
+        }
+        .modal-icon { font-size: 40px; margin-bottom: 10px; }
+        .modal-header { 
+            font-size: 14px; color: #ff80ff; font-weight: bold; 
+            letter-spacing: 2px; margin-bottom: 20px;
+        }
+        .modal-body-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px; padding: 12px; margin-bottom: 10px;
+            font-size: 13px; line-height: 1.5; color: #ddd;
+        }
+        .highlight-text { color: #ff40ff; font-weight: bold; }
+        .yellow-text { color: #ffff40; font-weight: bold; }
+        .close-btn {
+            position: absolute; top: 15px; right: 20px;
+            color: #666; font-size: 20px; cursor: pointer;
+        }
+        .progress-bar-container {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.1);
+            border-radius: 2px; margin-top: 20px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            width: 100%; height: 100%;
+            background: linear-gradient(to right, #ff00ff, #8000ff);
+            animation: countdown 3s linear forwards;
+        }
+        .timer-text { font-size: 11px; color: #666; margin-top: 8px; }
+
+        @keyframes countdown { from { width: 100%; } to { width: 0%; } }
+
+        /* --- GIAO DIỆN CHÍNH --- */
+        .shop-header { text-align: center; margin-bottom: 20px; }
+        .avatar-box {
+            width: 80px; height: 80px; margin: auto;
+            border-radius: 50%; border: 2px solid var(--spider-red);
+            overflow: hidden; box-shadow: 0 0 15px var(--spider-red);
+        }
+        .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+        .shop-title { font-size: 20px; font-weight: bold; margin: 10px 0; }
+        
+        .tab-container {
+            display: flex; background: rgba(255, 255, 255, 0.05);
+            border-radius: 30px; padding: 5px; margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1; padding: 12px; border-radius: 25px; text-align: center;
+            font-size: 13px; cursor: pointer; color: #888;
+        }
+        .tab-btn.active { background: var(--matrix-purple); color: #fff; box-shadow: 0 0 15px var(--matrix-purple); }
+
+        .product-card {
+            background: var(--card-bg); border: 1px solid rgba(188, 19, 254, 0.3);
+            border-radius: 20px; padding: 20px; margin-bottom: 15px;
+        }
+        .price-value { font-size: 18px; font-weight: bold; color: var(--neon-green); }
+
+        .contact-section { margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .contact-title { font-size: 16px; font-weight: bold; color: var(--spider-red); text-align: center; margin-bottom: 10px; }
+        .zalo-link { display: block; color: #ddd; text-decoration: none; padding: 8px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="notification-modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <div class="modal-icon">🌸</div>
+        <div class="modal-header">✦ THÔNG BÁO ✦</div>
+        
+        <div class="modal-body-item">
+            <span class="highlight-text">ShopPy</span> Hỗ Trợ Kéo Tâm<br>
+            An Toàn • Uy Tín • Chất Lượng
+        </div>
+
+        <div class="modal-body-item">
+            Bảng Giá gồm loại <span class="highlight-text">Cơ Bản</span> và <span class="highlight-text">Nâng Cao</span> và <br>
+            <span class="yellow-text">Premium</span>
+        </div>
+
+        <div class="modal-body-item">
+            Khi chọn được gói ưng ý thì hãy nói với <span class="highlight-text">ShopPy</span> nhé
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill"></div>
+        </div>
+        <div class="timer-text">Tự động đóng sau 3 giây...</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="shop-header">
+        <div class="avatar-box">
+            <img src="https://i.ibb.co/L8vT2j7/spiderman-real.jpg" alt="Avatar">
+        </div>
+        <div class="shop-title">shopPySun ☠️</div>
+        <marquee style="color: var(--neon-green); font-size: 12px;">Mua dpi hãy tag #ShopKingDpi3.0 để mọi người biết đến Shop nhiều hơn nha</marquee>
+    </div>
+
+    <div class="tab-container">
+        <div class="tab-btn active" onclick="showTab('basic')">🏠 Cơ bản</div>
+        <div class="tab-btn" onclick="showTab('pro')">⭐ Cao cấp</div>
+        <div class="tab-btn" onclick="showTab('vip')">👑 Premium VIP</div>
+    </div>
+
+    <div id="product-list"></div>
+
+    <div class="contact-section">
+        <div class="contact-title">💬 LIÊN HỆ ĐẶT HÀNG</div>
+        <a href="https://zalo.me/0372433729" class="zalo-link">• Py: 0372433729 (Ấn chat Zalo)</a>
+        <a href="https://zalo.me/0888994774" class="zalo-link">• Sun: 0888994774 (Ấn chat Zalo)</a>
+        <a href="https://zalo.me/0849411812" class="zalo-link">• Ngọc Hải: 0849411812 (Ấn chat Zalo)</a>
+    </div>
+</div>
+
+<script>
+    // Tự động đóng modal sau 3s
+    setTimeout(closeModal, 3000);
+
+    function closeModal() {
+        document.getElementById('notification-modal').style.display = 'none';
+    }
+
+    const data = {
+        basic: [{ name: "Dpi cơ bản", effect: "Kéo Nhẹ Khoá Đầu 40%", prices: "20k - 150k" }],
+        pro: [{ name: "Dpi Cao cấp", effect: "Kéo Tâm Nhẹ Không Bị Nặng", prices: "200k - 350k" }],
+        vip: [{ name: "Dpi premium", effect: "Tâm Bám Đầu Fix Rung 100%", prices: "400k - 500k" }]
+    };
+
+    function showTab(type) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        const list = document.getElementById('product-list');
+        list.innerHTML = "";
+        data[type].forEach(item => {
+            list.innerHTML += `
+                <div class="product-card">
+                    <div style="font-weight:bold; margin-bottom:10px;">📄 ${item.name}</div>
+                    <div style="font-size:13px; color:#bbb; margin-bottom:15px;">⚡ Tác Dụng: <span style="color:#bc13fe">${item.effect}</span></div>
+                    <div class="price-value">${item.prices}</div>
+                </div>`;
+        });
+    }
+    showTab('basic');
+</script>
+</body>
+</html>
